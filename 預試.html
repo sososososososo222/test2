@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BERSn 桌遊研究｜量表預試問卷</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:      #1E3A5F;
+    --navy-mid:  #2E5F8A;
+    --navy-l:    #D6E4F0;
+    --teal:      #004D40;
+    --teal-l:    #B2DFDB;
+    --amber:     #7B4A00;
+    --amber-l:   #FFE0B2;
+    --purple:    #4A235A;
+    --purple-l:  #E1BEE7;
+    --cream:     #FAFAF7;
+    --ink:       #1A1A1A;
+    --muted:     #6B7280;
+    --line:      #E5E7EB;
+    --green:     #1B5E3B;
+    --red:       #B71C1C;
+    --gold:      #B8860B;
+    --shadow:    0 2px 16px rgba(30,58,95,0.10);
+    --shadow-lg: 0 8px 40px rgba(30,58,95,0.14);
+    --radius:    12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── top bar ── */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; height: 52px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  }
+  .topbar-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 14px; font-weight: 600; color: #fff; letter-spacing: .04em;
+  }
+  .timer-wrap {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.12); border-radius: 20px;
+    padding: 4px 14px;
+  }
+  .timer-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ADE80; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .timer-val {
+    font-family: 'DM Mono', monospace; font-size: 15px;
+    color: #fff; letter-spacing: .08em; min-width: 60px;
+  }
+  .progress-bar-wrap {
+    position: fixed; top: 52px; left: 0; right: 0; z-index: 99;
+    height: 3px; background: rgba(30,58,95,0.12);
+  }
+  .progress-bar { height: 100%; background: linear-gradient(90deg,#2E5F8A,#4ADE80); transition: width .4s; width: 0%; }
+
+  /* ── layout ── */
+  .container { max-width: 760px; margin: 0 auto; padding: 80px 24px 80px; }
+
+  /* ── cover ── */
+  .cover {
+    background: var(--navy);
+    border-radius: var(--radius);
+    padding: 52px 48px 44px;
+    margin-bottom: 32px;
+    position: relative; overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.06) 0%, transparent 70%);
+  }
+  .cover-tag {
+    display: inline-block;
+    background: rgba(255,255,255,.15); color: #fff;
+    font-size: 11px; font-weight: 500; letter-spacing: .08em;
+    padding: 3px 10px; border-radius: 20px; margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .cover h1 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 26px; color: #fff; font-weight: 700;
+    line-height: 1.4; margin-bottom: 10px;
+  }
+  .cover-sub { font-size: 13px; color: rgba(255,255,255,.6); margin-bottom: 28px; }
+  .cover-info {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    border-top: 1px solid rgba(255,255,255,.15); padding-top: 20px;
+  }
+  .info-item { font-size: 12px; color: rgba(255,255,255,.7); }
+  .info-item strong { display: block; color: #fff; font-size: 13px; margin-bottom: 2px; }
+
+  /* ── section card ── */
+  .section-card {
+    background: #fff; border-radius: var(--radius);
+    box-shadow: var(--shadow); margin-bottom: 24px;
+    overflow: hidden; border: 1px solid var(--line);
+  }
+  .section-head {
+    padding: 16px 28px; display: flex; align-items: center; gap: 12px;
+  }
+  .dim-badge {
+    font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500;
+    padding: 3px 10px; border-radius: 20px; letter-spacing: .06em;
+    white-space: nowrap;
+  }
+  .section-head h2 { font-family: 'Noto Serif TC', serif; font-size: 16px; font-weight: 700; }
+  .section-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .section-body { padding: 0 28px 28px; }
+
+  /* ── scale legend ── */
+  .scale-legend {
+    display: flex; gap: 6px; align-items: center;
+    font-size: 11px; color: var(--muted);
+    margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .scale-legend span { display: flex; align-items: center; gap: 4px; }
+  .scale-legend .dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: #fff;
+  }
+  .sl { font-size: 10px; color: var(--muted); margin: 0 2px; }
+
+  /* ── question item ── */
+  .q-item { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .q-item:last-child { border-bottom: none; }
+  .q-label {
+    font-size: 14px; line-height: 1.65; margin-bottom: 12px;
+    display: flex; gap: 10px;
+  }
+  .q-num {
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    color: var(--muted); min-width: 28px; padding-top: 1px;
+  }
+  .q-text { flex: 1; }
+
+  /* ── radio group ── */
+  .radio-group { display: flex; gap: 8px; padding-left: 38px; flex-wrap: wrap; }
+  .radio-opt { position: relative; }
+  .radio-opt input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .radio-opt label {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    width: 52px; padding: 8px 4px; border-radius: 8px; cursor: pointer;
+    border: 1.5px solid var(--line); background: var(--cream);
+    transition: all .18s; font-size: 11px; color: var(--muted); text-align: center;
+  }
+  .radio-opt label .num { font-family: 'DM Mono', monospace; font-size: 16px; font-weight: 500; color: var(--ink); }
+  .radio-opt input:checked + label { border-color: currentColor; background: currentColor; }
+  .radio-opt input:checked + label .num { color: #fff; }
+  .radio-opt input:checked + label .lbl { color: rgba(255,255,255,.8); }
+  .radio-opt label:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.1); }
+  .unanswered .radio-opt label { border-color: #FCA5A5; background: #FEF2F2; }
+
+  /* scale colours per dimension */
+  .dim-K .radio-opt label { color: var(--navy-mid); }
+  .dim-S .radio-opt label { color: var(--teal); }
+  .dim-P .radio-opt label { color: var(--amber); }
+  .dim-A .radio-opt label { color: var(--purple); }
+
+  /* ── basic info section ── */
+  .info-section { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 24px; padding: 28px; border: 1px solid var(--line); }
+  .info-section h2 { font-family: 'Noto Serif TC', serif; font-size: 16px; margin-bottom: 18px; color: var(--navy); }
+  .field-group { margin-bottom: 16px; }
+  .field-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+  .field-group input[type=text], .field-group select {
+    width: 100%; padding: 9px 12px; border: 1.5px solid var(--line);
+    border-radius: 8px; font-size: 14px; font-family: inherit;
+    background: var(--cream); transition: border-color .18s;
+  }
+  .field-group input:focus, .field-group select:focus { outline: none; border-color: var(--navy-mid); }
+  .radio-inline { display: flex; gap: 16px; flex-wrap: wrap; }
+  .radio-inline label { display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+  .radio-inline input[type=radio] { accent-color: var(--navy-mid); width: 16px; height: 16px; }
+
+  /* ── notice box ── */
+  .notice {
+    background: #FFFBEB; border: 1px solid #FCD34D;
+    border-radius: 8px; padding: 12px 16px;
+    font-size: 12px; color: #78350F; margin-bottom: 20px;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .notice-icon { font-size: 14px; flex-shrink: 0; }
+
+  /* ── submit area ── */
+  .submit-wrap { text-align: center; margin-top: 8px; }
+  .btn-submit {
+    background: var(--navy); color: #fff;
+    border: none; border-radius: 10px;
+    padding: 14px 52px; font-size: 16px; font-weight: 500;
+    font-family: 'Noto Sans TC', sans-serif;
+    cursor: pointer; transition: all .2s;
+    box-shadow: 0 4px 16px rgba(30,58,95,.3);
+    letter-spacing: .04em;
+  }
+  .btn-submit:hover { background: var(--navy-mid); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(30,58,95,.35); }
+  .btn-submit:active { transform: translateY(0); }
+  .submit-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  /* ── result panel ── */
+  .result-panel {
+    display: none; background: #fff;
+    border-radius: var(--radius); box-shadow: var(--shadow-lg);
+    padding: 40px 36px; border: 1px solid var(--line); margin-top: 24px;
+  }
+  .result-panel.show { display: block; }
+  .result-title {
+    font-family: 'Noto Serif TC', serif; font-size: 22px;
+    color: var(--navy); margin-bottom: 6px; text-align: center;
+  }
+  .result-sub { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+  .result-meta {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    background: var(--navy-l); border-radius: 8px; padding: 14px 18px;
+    margin-bottom: 24px; font-size: 13px;
+  }
+  .result-meta span { color: var(--navy); }
+  .result-meta strong { color: var(--navy); font-weight: 700; }
+
+  .dim-result { margin-bottom: 20px; }
+  .dim-result-head { font-weight: 600; font-size: 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .dim-score-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-bottom: 4px; }
+  .dim-score-fill { height: 100%; border-radius: 4px; transition: width 1s; }
+  .item-scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .item-score {
+    background: var(--cream); border-radius: 6px; padding: 6px 8px;
+    font-size: 11px; display: flex; justify-content: space-between; align-items: center;
+    border: 1px solid var(--line);
+  }
+  .item-score .score-num { font-family: 'DM Mono', monospace; font-weight: 700; font-size: 14px; }
+
+  .copy-area {
+    background: #F1F5F9; border-radius: 8px; padding: 16px;
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    white-space: pre-wrap; word-break: break-all;
+    max-height: 280px; overflow-y: auto;
+    border: 1px solid var(--line); margin-top: 16px;
+    color: #334155;
+  }
+  .btn-copy {
+    margin-top: 10px; padding: 8px 20px;
+    background: var(--green); color: #fff; border: none; border-radius: 7px;
+    font-size: 13px; cursor: pointer; font-family: inherit;
+    transition: background .18s;
+  }
+  .btn-copy:hover { background: #145230; }
+  .copied-note { font-size: 12px; color: var(--green); margin-left: 10px; display: none; }
+
+  /* ── validation ── */
+  .val-error {
+    background: #FEF2F2; border: 1px solid #FECACA;
+    border-radius: 8px; padding: 12px 16px;
+    color: var(--red); font-size: 13px; margin-bottom: 16px; display: none;
+  }
+  .val-error.show { display: block; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+
+  @media(max-width:600px){
+    .container { padding: 74px 14px 60px; }
+    .cover { padding: 32px 24px; }
+    .cover h1 { font-size: 20px; }
+    .cover-info { grid-template-columns: 1fr; }
+    .section-body { padding: 0 16px 20px; }
+    .radio-group { gap: 6px; }
+    .radio-opt label { width: 44px; font-size: 10px; }
+    .item-scores { grid-template-columns: repeat(2,1fr); }
+    .topbar { padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- top bar -->
+<div class="topbar">
+  <div class="topbar-title">BERSn 桌遊研究｜量表預試</div>
+  <div class="timer-wrap">
+    <div class="timer-dot"></div>
+    <div class="timer-val" id="timerDisplay">00:00</div>
+  </div>
+</div>
+<div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+<div class="container">
+
+  <!-- cover -->
+  <div class="cover">
+    <div class="cover-tag">問卷預試 Pilot Study</div>
+    <h1>BERSn 桌遊學習成效<br>四構面量表</h1>
+    <div class="cover-sub">臺北市立大學地球環境暨生物資源學系｜施卉亞</div>
+    <div class="cover-info">
+      <div class="info-item"><strong>填答時間</strong>約 8–12 分鐘</div>
+      <div class="info-item"><strong>題目數量</strong>共 24 題（四構面各 6 題）</div>
+      <div class="info-item"><strong>資料用途</strong>學術研究，嚴格保密</div>
+      <div class="info-item"><strong>填答說明</strong>依目前真實感受作答，無對錯之分</div>
+    </div>
+  </div>
+
+  <!-- basic info -->
+  <div class="info-section">
+    <h2>基本資料</h2>
+    <div class="notice">
+      <span class="notice-icon">📌</span>
+      <span>填寫完畢後計時會停止，系統會產生一份結果摘要，請截圖或複製後傳給研究者即可。</span>
+    </div>
+    <div class="field-group">
+      <label>代號（可填姓名縮寫或自訂，供研究者辨識）</label>
+      <input type="text" id="participantId" placeholder="例如：小明 / WC / P01">
+    </div>
+    <div class="field-group">
+      <label>性別</label>
+      <div class="radio-inline">
+        <label><input type="radio" name="gender" value="男"> 男</label>
+        <label><input type="radio" name="gender" value="女"> 女</label>
+        <label><input type="radio" name="gender" value="其他"> 其他</label>
+      </div>
+    </div>
+    <div class="field-group">
+      <label>是否有建築、節能、機電或相關專業背景？</label>
+      <div class="radio-inline">
+        <label><input type="radio" name="background" value="有"> 有相關背景</label>
+        <label><input type="radio" name="background" value="無"> 無相關背景</label>
+      </div>
+    </div>
+    <div class="field-group">
+      <label>在填寫前，您對「BERSn（建築能效評估系統）」的了解程度</label>
+      <select id="familiarity">
+        <option value="">請選擇</option>
+        <option value="完全不了解">完全不了解</option>
+        <option value="略有耳聞">略有耳聞，知道名稱</option>
+        <option value="有基礎了解">有基礎了解</option>
+        <option value="相當熟悉">相當熟悉</option>
+      </select>
+    </div>
+  </div>
+
+  <form id="surveyForm">
+
+  <!-- ── 構面一：知識 ── -->
+  <div class="section-card" id="sec-K">
+    <div class="section-head" style="background:var(--navy-l)">
+      <div>
+        <div class="dim-badge" style="background:var(--navy);color:#fff">構面一　知識</div>
+      </div>
+      <div>
+        <h2 style="color:var(--navy)">Knowledge</h2>
+        <p>EEV、EAC、EL 三大指標的定義與對應設計概念</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="scale-legend">
+        <span><div class="dot" style="background:var(--navy)">1</div> 完全不符合</span>
+        <span class="sl">·</span>
+        <span><div class="dot" style="background:var(--navy-mid)">3</div> 普通</span>
+        <span class="sl">·</span>
+        <span><div class="dot" style="background:#4ADE80">5</div> 完全符合</span>
+      </div>
+      <div id="questions-K" class="dim-K"></div>
+    </div>
+  </div>
+
+  <!-- ── 構面二：技能 ── -->
+  <div class="section-card" id="sec-S">
+    <div class="section-head" style="background:var(--teal-l)">
+      <div>
+        <div class="dim-badge" style="background:var(--teal);color:#fff">構面二　技能</div>
+      </div>
+      <div>
+        <h2 style="color:var(--teal)">Skill</h2>
+        <p>指標分析、節能決策與優先順序判斷能力</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="scale-legend">
+        <span><div class="dot" style="background:var(--teal)">1</div> 完全不符合</span>
+        <span class="sl">·</span>
+        <span><div class="dot" style="background:#26A69A">3</div> 普通</span>
+        <span class="sl">·</span>
+        <span><div class="dot" style="background:#4ADE80">5</div> 完全符合</span>
+      </div>
+      <div id="questions-S" class="dim-S"></div>
+    </div>
+  </div>
+
+  <!-- ── 構面三：實務 ── -->
+  <div class="section-card" id="sec-P">
+    <div class="section-head" style="background:var(--amber-l)">
+      <div>
+        <div class="dim-badge" style="background:var(--amber);color:#fff">構面三　實務</div>
+      </div>
+      <div>
+        <h2 style="color:var(--amber)">Practice</h2>
+        <p>真實情境理解、材料設備對應知識與實務感知</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="scale-legend">
+        <span><div class="dot" style="background:var(--amber)">1</div> 完全不符合</span>
+        <span class="sl">·</span>
+        <span><div class="dot" style="background:#F59E0B">3</div> 普通</span>
+        <span class="sl">·</span>
+        <span><div class="dot" style="background:#4ADE80">5</div> 完全符合</span>
+      </div>
+      <div id="questions-P" class="dim-P"></div>
+    </div>
+  </div>
+
+  <!-- ── 構面四：情意 ── -->
+  <div class="section-card" id="sec-A">
+    <div class="section-head" style="background:var(--purple-l)">
+      <div>
+        <div class="dim-badge" style="background:var(--purple);color:#fff">構面四　情意</div>
+      </div>
+      <div>
+        <h2 style="color:var(--purple)">Affective</h2>
+        <p>學習態度、桌遊體驗感受與持續學習動機</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="scale-legend">
+        <span><div class="dot" style="background:var(--purple)">1</div> 完全不符合</span>
+        <span class="sl">·</span>
+        <span><div class="dot" style="background:#9C27B0">3</div> 普通</span>
+        <span class="sl">·</span>
+        <span><div class="dot" style="background:#4ADE80">5</div> 完全符合</span>
+      </div>
+      <div id="questions-A" class="dim-A"></div>
+    </div>
+  </div>
+
+  <!-- 開放意見 -->
+  <div class="section-card">
+    <div class="section-head" style="background:#F1F5F9">
+      <div>
+        <div class="dim-badge" style="background:#475569;color:#fff">預試回饋</div>
+      </div>
+      <div>
+        <h2 style="color:#334155">題目回饋（選填）</h2>
+        <p>幫助研究者改善題目品質</p>
+      </div>
+    </div>
+    <div class="section-body" style="padding-top:16px">
+      <div class="field-group">
+        <label>哪些題目讓您感到「不太清楚在問什麼」？請填寫題號與原因。</label>
+        <textarea id="unclear" rows="3" style="width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;resize:vertical;background:var(--cream)" placeholder="例如：K3 措辭有點模糊，不確定「手段」是指設計手法還是材料選擇"></textarea>
+      </div>
+      <div class="field-group">
+        <label>其他建議（選填）</label>
+        <textarea id="suggestion" rows="2" style="width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;resize:vertical;background:var(--cream)" placeholder="任何關於題目語意、難易度、版面的意見都歡迎填寫"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="val-error" id="valError">⚠ 請確認所有題目皆已作答（共 24 題），並填寫代號後再送出。</div>
+
+  <div class="submit-wrap">
+    <button type="button" class="btn-submit" onclick="submitSurvey()">完成填答 · 產生結果</button>
+    <div class="submit-note">送出後計時停止，頁面下方會顯示您的作答摘要</div>
+  </div>
+
+  </form>
+
+  <!-- result -->
+  <div class="result-panel" id="resultPanel">
+    <div class="result-title">✅ 填答完成</div>
+    <div class="result-sub">請截圖此頁，或複製下方資料傳給研究者</div>
+
+    <div class="result-meta" id="resultMeta"></div>
+
+    <div id="dimResults"></div>
+
+    <hr style="margin:20px 0;border:none;border-top:1px solid var(--line)">
+    <div style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:6px">📋 複製原始資料（傳給研究者貼入 Excel）</div>
+    <div class="copy-area" id="copyData"></div>
+    <div style="display:flex;align-items:center;margin-top:10px">
+      <button class="btn-copy" onclick="copyData()">複製資料</button>
+      <span class="copied-note" id="copiedNote">✓ 已複製！</span>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ── question data ─────────────────────────────────────────────────────────────
+const questions = {
+  K: [
+    "K1．我知道「EEV（外殼節能指標）」代表的是建築外殼（屋頂、外牆、開窗）的隔熱與節能表現。",
+    "K2．我知道「EAC（空調節能指標）」代表的是建築冷暖空調系統的能效表現。",
+    "K3．我知道「EL（照明節能指標）」代表的是建築室內照明系統的節能表現。",
+    "K4．我知道改善屋頂隔熱、外牆材料或開窗設計，是提升「EEV外殼節能指標」的主要手段。",
+    "K5．我知道選用高效率空調設備（如變頻系統、高COP冰水主機）是提升「EAC空調節能指標」的主要方式。",
+    "K6．我知道採用LED燈具或提升照明控制效率，是改善「EL照明節能指標」的主要途徑。",
+  ],
+  S: [
+    "S1．我能根據建築的設計條件，判斷哪個指標（EEV、EAC或EL）是最優先需要提升的。",
+    "S2．我能在預算有限的情況下，選擇對整體能效分數提升最有效的節能策略。",
+    "S3．我能在多個節能方案中，評估各方案對EEV、EAC、EL三項指標的影響並做出取捨。",
+    "S4．我能判斷某一項設計變更（如更換玻璃材料）主要影響的是哪一項指標。",
+    "S5．我能根據當前的指標分數，預測若不做任何調整，最終能效等級的大概結果。",
+    "S6．我能在時間壓力下（如遊戲回合限制），仍能有條理地規劃三項指標的提升順序。",
+  ],
+  P: [
+    "P1．我了解採用高性能隔熱材料（如Low-E複層玻璃、屋頂噴塗隔熱漆）能有效改善EEV外殼節能的表現。",
+    "P2．我了解選用高效率空調設備（如磁浮離心式冰水主機、變頻設備）對提升EAC有顯著效益。",
+    "P3．我了解在實際專案中，業主的預算與偏好往往會限制節能設計的選擇空間。",
+    "P4．我了解突發狀況（如設計變更、工期壓縮、法規修訂）可能迫使原有的節能規劃重新調整。",
+    "P5．我理解節能規劃師在執行BERSn評估時，需要在技術可行性、成本效益與業主溝通之間取得平衡。",
+    "P6．我能將BERSn三大指標的概念與實際建築設計流程（如選材、設備選型）連結起來思考。",
+  ],
+  A: [
+    "A1．我喜歡桌遊中呈現EEV、EAC、EL指標的方式，覺得這些知識點有趣且不枯燥。",
+    "A2．遊玩桌遊的過程讓我對「建築節能」這個議題產生了更多想深入了解的興趣。",
+    "A3．我認為用桌遊來學習BERSn相關知識，比單純聽講或閱讀更能讓我主動投入。",
+    "A4．桌遊中模擬的實務情境（如業主談判、突發事件）讓我覺得學習過程真實且有意義。",
+    "A5．我願意在遊戲結束後，主動查閱更多有關BERSn或建築能效評估的相關資料。",
+    "A6．若有機會，我願意向同事或學生推薦這款桌遊，作為學習建築節能知識的輔助工具。",
+  ]
+};
+
+const scaleLabels = ["完全\n不符合","不太\n符合","普通","大致\n符合","完全\n符合"];
+const dimColors   = { K: "var(--navy)", S: "var(--teal)", P: "var(--amber)", A: "var(--purple)" };
+const dimNames    = { K: "知識", S: "技能", P: "實務", A: "情意" };
+
+// ── render questions ──────────────────────────────────────────────────────────
+function renderDim(dim) {
+  const container = document.getElementById(`questions-${dim}`);
+  questions[dim].forEach((q, i) => {
+    const id = `${dim}${i+1}`;
+    const div = document.createElement('div');
+    div.className = 'q-item'; div.id = `item-${id}`;
+    div.innerHTML = `
+      <div class="q-label">
+        <span class="q-num">${id}</span>
+        <span class="q-text">${q.replace(/^[A-Z]\d+．/,'')}</span>
+      </div>
+      <div class="radio-group" id="rg-${id}">
+        ${[1,2,3,4,5].map(v => `
+          <div class="radio-opt">
+            <input type="radio" name="${id}" value="${v}" id="${id}-${v}" onchange="onAnswer()">
+            <label for="${id}-${v}" style="color:${dimColors[dim]}">
+              <span class="num">${v}</span>
+              <span class="lbl">${scaleLabels[v-1]}</span>
+            </label>
+          </div>`).join('')}
+      </div>`;
+    container.appendChild(div);
+  });
+}
+['K','S','P','A'].forEach(renderDim);
+
+// ── timer ─────────────────────────────────────────────────────────────────────
+let startTime = Date.now(), timerInterval, elapsedSec = 0;
+function tick() {
+  elapsedSec = Math.floor((Date.now() - startTime) / 1000);
+  const m = String(Math.floor(elapsedSec/60)).padStart(2,'0');
+  const s = String(elapsedSec%60).padStart(2,'0');
+  document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+}
+timerInterval = setInterval(tick, 1000);
+
+// ── progress ──────────────────────────────────────────────────────────────────
+function onAnswer() {
+  const total = 24;
+  let answered = 0;
+  ['K','S','P','A'].forEach(dim => {
+    questions[dim].forEach((_,i) => {
+      const id = `${dim}${i+1}`;
+      if (document.querySelector(`input[name="${id}"]:checked`)) answered++;
+    });
+  });
+  document.getElementById('progressBar').style.width = `${(answered/total)*100}%`;
+}
+
+// ── submit ────────────────────────────────────────────────────────────────────
+function submitSurvey() {
+  const pid   = document.getElementById('participantId').value.trim();
+  const gender = document.querySelector('input[name="gender"]:checked')?.value || '';
+  const bg     = document.querySelector('input[name="background"]:checked')?.value || '';
+  const fam    = document.getElementById('familiarity').value;
+  const unclear = document.getElementById('unclear').value.trim();
+  const suggestion = document.getElementById('suggestion').value.trim();
+
+  // validate
+  let missing = [];
+  if (!pid) missing.push('代號');
+  ['K','S','P','A'].forEach(dim => {
+    questions[dim].forEach((_,i) => {
+      const id = `${dim}${i+1}`;
+      const el = document.getElementById(`item-${id}`);
+      const answered = document.querySelector(`input[name="${id}"]:checked`);
+      if (!answered) { missing.push(id); el.classList.add('unanswered'); }
+      else el.classList.remove('unanswered');
+    });
+  });
+
+  const errEl = document.getElementById('valError');
+  if (missing.length) {
+    errEl.classList.add('show');
+    errEl.scrollIntoView({ behavior:'smooth', block:'center' });
+    return;
+  }
+  errEl.classList.remove('show');
+
+  // stop timer
+  clearInterval(timerInterval);
+  const m = String(Math.floor(elapsedSec/60)).padStart(2,'0');
+  const s = String(elapsedSec%60).padStart(2,'0');
+  const timeStr = `${m}:${s}`;
+  document.getElementById('timerDisplay').textContent = timeStr;
+  document.querySelector('.timer-dot').style.background = '#94A3B8';
+  document.querySelector('.timer-dot').style.animation = 'none';
+
+  // collect scores
+  const scores = {};
+  const dimAvgs = {};
+  ['K','S','P','A'].forEach(dim => {
+    scores[dim] = [];
+    questions[dim].forEach((_,i) => {
+      const id = `${dim}${i+1}`;
+      scores[dim].push(parseInt(document.querySelector(`input[name="${id}"]:checked`).value));
+    });
+    dimAvgs[dim] = (scores[dim].reduce((a,b)=>a+b,0)/scores[dim].length).toFixed(2);
+  });
+
+  // render result meta
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+  document.getElementById('resultMeta').innerHTML = `
+    <span>👤 代號：<strong>${pid}</strong></span>
+    <span>⏱ 填答時間：<strong>${timeStr}</strong></span>
+    <span>📅 完成時間：<strong>${dateStr}</strong></span>
+    <span>🏷 背景：<strong>${bg||'未填'}</strong></span>
+    <span>📊 BERSn熟悉度：<strong>${fam||'未填'}</strong></span>`;
+
+  // render dim results
+  const dimResultsEl = document.getElementById('dimResults');
+  dimResultsEl.innerHTML = '';
+  ['K','S','P','A'].forEach(dim => {
+    const avg = dimAvgs[dim];
+    const pct = (avg/5*100).toFixed(0);
+    const color = dimColors[dim];
+    const div = document.createElement('div');
+    div.className = 'dim-result';
+    div.innerHTML = `
+      <div class="dim-result-head">
+        <span style="color:${color}">構面${dim === 'K'?'一':dim==='S'?'二':dim==='P'?'三':'四'}　${dimNames[dim]}（${dim}1–${dim}6）</span>
+        <span style="font-family:'DM Mono',monospace;font-size:18px;color:${color}">${avg} <span style="font-size:12px;color:var(--muted)">/ 5.00</span></span>
+      </div>
+      <div class="dim-score-bar">
+        <div class="dim-score-fill" style="width:0%;background:${color}" data-w="${pct}"></div>
+      </div>
+      <div class="item-scores">
+        ${scores[dim].map((v,i) => `
+          <div class="item-score">
+            <span style="color:var(--muted)">${dim}${i+1}</span>
+            <span class="score-num" style="color:${color}">${v}</span>
+          </div>`).join('')}
+      </div>`;
+    dimResultsEl.appendChild(div);
+  });
+
+  // animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.dim-score-fill').forEach(el => {
+      el.style.width = el.dataset.w + '%';
+    });
+  }, 100);
+
+  // build copy data (CSV-like for Excel)
+  const allScores = ['K','S','P','A'].flatMap(d => scores[d]);
+  const header = `代號\t性別\t背景\tBERSn熟悉度\t填答秒數\t${['K','S','P','A'].flatMap(d=>[1,2,3,4,5,6].map(i=>`Q_${d}${i}`)).join('\t')}\tK平均\tS平均\tP平均\tA平均\t題目回饋\t其他建議`;
+  const row    = `${pid}\t${gender||''}\t${bg||''}\t${fam||''}\t${elapsedSec}\t${allScores.join('\t')}\t${dimAvgs.K}\t${dimAvgs.S}\t${dimAvgs.P}\t${dimAvgs.A}\t${unclear.replace(/\n/g,' ')}\t${suggestion.replace(/\n/g,' ')}`;
+  document.getElementById('copyData').textContent = header + '\n' + row;
+
+  // show panel
+  const panel = document.getElementById('resultPanel');
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function copyData() {
+  const text = document.getElementById('copyData').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const note = document.getElementById('copiedNote');
+    note.style.display = 'inline';
+    setTimeout(() => note.style.display = 'none', 2500);
+  });
+}
+</script>
+</body>
+</html>
